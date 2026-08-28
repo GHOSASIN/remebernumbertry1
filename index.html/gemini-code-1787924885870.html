@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>شرارة العقل</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: #0d0d0d;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+      position: relative;
+    }
+
+    header {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: 2.1rem;
+      font-weight: 900;
+      margin-bottom: 6px;
+      text-align: center;
+      letter-spacing: 1px;
+      background: linear-gradient(
+        110deg, 
+        #5d0000 0%, 
+        #d50000 25%, 
+        #ffd700 45%, 
+        #fff3e0 50%, 
+        #ffd700 55%, 
+        #d50000 75%, 
+        #5d0000 100%
+      );
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: fireFlow 3s linear infinite;
+      filter: drop-shadow(0 -2px 8px rgba(255, 215, 0, 0.4)) 
+              drop-shadow(0 4px 14px rgba(213, 0, 0, 0.7));
+    }
+
+    @keyframes fireFlow {
+      0% { background-position: 0% center; }
+      100% { background-position: 200% center; }
+    }
+
+    .toast-popup {
+      margin: 6px 0 12px 0;
+      padding: 4px 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      text-align: center;
+      color: #ffffff;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-5px) scale(0.95);
+      transition: opacity 0.35s ease, transform 0.35s ease, visibility 0.35s;
+      pointer-events: none;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+    }
+
+    .toast-popup.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+    }
+
+    .top-controls {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .small-next-btn {
+      padding: 5px 12px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      background-color: rgba(41, 182, 246, 0.15);
+      color: #29b6f6;
+      border: 1px solid #29b6f6;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .small-next-btn:active {
+      background-color: rgba(41, 182, 246, 0.4);
+    }
+
+    .difficulty-badge {
+      font-size: 0.85rem;
+      color: #aaa;
+    }
+
+    .bar-labels {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      width: 100%;
+      margin-bottom: 4px;
+      padding: 0 2px;
+    }
+
+    .score-text-label {
+      font-size: 0.8rem;
+      color: #888888;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+    }
+
+    .score-text-label strong {
+      color: #00e676;
+      font-size: 0.95rem;
+      margin-right: 3px;
+    }
+
+    .high-score-text-label {
+      font-size: 0.8rem;
+      color: #888888;
+      font-weight: 500;
+    }
+
+    .high-score-text-label strong {
+      color: #ffd700;
+      font-size: 0.95rem;
+      margin-right: 3px;
+    }
+
+    .progress-container {
+      width: 100%;
+      height: 8px;
+      background-color: #1a1a1a;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 6px;
+      border: 1px solid #282828;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #00e676, #ffd700);
+      transition: width 0.3s ease;
+    }
+
+    .sub-bar-controls {
+      display: flex;
+      justify-content: flex-start;
+      width: 100%;
+      margin-bottom: 12px;
+      min-height: 28px;
+    }
+
+    .speed-btn {
+      padding: 4px 10px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      background-color: rgba(255, 145, 0, 0.15);
+      color: #ff9100;
+      border: 1px solid #ff9100;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s, opacity 0.3s ease, color 0.3s ease;
+      opacity: 1;
+    }
+
+    .speed-btn:active {
+      background-color: rgba(255, 145, 0, 0.35);
+    }
+
+    .speed-btn.fade-out {
+      opacity: 0.3;
+    }
+
+    .display-area {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(4px, 1.5vw, 10px);
+      width: 100%;
+      margin: 15px 0;
+      min-height: 80px;
+      direction: ltr;
+    }
+
+    .number-box {
+      flex: 0 1 auto;
+      width: clamp(34px, 10vw, 50px);
+      height: clamp(46px, 13vw, 60px);
+      background-color: #1a1a1a;
+      border: 2px solid #333;
+      border-radius: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: clamp(1.2rem, 5vw, 1.8rem);
+      font-weight: bold;
+      color: #ffffff;
+      transition: all 0.2s;
+    }
+
+    .number-box.correct {
+      border-color: #00e676;
+      color: #00e676;
+    }
+
+    .number-box.wrong {
+      border-color: #ff5252;
+      background-color: #3d0000;
+      color: #ff5252;
+    }
+
+    .controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      background-color: #00e676;
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .action-btn:active {
+      opacity: 0.8;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      direction: ltr;
+    }
+
+    .key-btn {
+      background-color: #222;
+      color: #fff;
+      border: 1px solid #333;
+      padding: 18px 0;
+      font-size: 1.5rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .key-btn:active {
+      background-color: #444;
+    }
+
+    .key-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .zero-btn {
+      grid-column: span 3;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>شرارة العقل</h1>
+    
+    <div class="toast-popup" id="toast-popup"></div>
+
+    <div class="top-controls">
+      <button class="small-next-btn" id="next-level-btn">المستوى التالي ➔</button>
+      <div class="difficulty-badge">الصعوبة: <strong id="difficulty">سهل</strong></div>
+    </div>
+    
+    <div class="bar-labels">
+      <span class="score-text-label">النتيجة: <strong id="score">0</strong></span>
+      <span class="high-score-text-label">أفضل نتيجة: <strong id="high-score">0</strong></span>
+    </div>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+    </div>
+
+    <div class="sub-bar-controls">
+      <button class="speed-btn" id="speed-btn" style="display: none;">زيادة السرعة 🔥</button>
+    </div>
+  </header>
+
+  <div class="display-area" id="display"></div>
+
+  <div class="controls">
+    <button class="action-btn" id="start-btn">بدء اللعبة</button>
+    <div class="keypad" id="keypad">
+      <button class="key-btn" disabled onclick="inputNumber(1)">1</button>
+      <button class="key-btn" disabled onclick="inputNumber(2)">2</button>
+      <button class="key-btn" disabled onclick="inputNumber(3)">3</button>
+      <button class="key-btn" disabled onclick="inputNumber(4)">4</button>
+      <button class="key-btn" disabled onclick="inputNumber(5)">5</button>
+      <button class="key-btn" disabled onclick="inputNumber(6)">6</button>
+      <button class="key-btn" disabled onclick="inputNumber(7)">7</button>
+      <button class="key-btn" disabled onclick="inputNumber(8)">8</button>
+      <button class="key-btn" disabled onclick="inputNumber(9)">9</button>
+      <button class="key-btn zero-btn" disabled onclick="inputNumber(0)">0</button>
+    </div>
+  </div>
+
+  <script>
+    const difficulties = [
+      { id: "easy", name: "سهل", count: 4, color: "#00e676" },
+      { id: "medium", name: "متوسط", count: 5, color: "#ffd700" },
+      { id: "hard", name: "صعب", count: 6, color: "#ff9100" },
+      { id: "very_hard", name: "صعب جداً", count: 7, color: "#ff5252" },
+      { id: "extreme", name: "خارق", count: 8, color: "#e040fb" }
+    ];
+
+    const speedModes = [
+      { label: "زيادة السرعة 🔥 ×1.5", timeMs: 1500 },
+      { label: "زيادة السرعة 🔥 ×1.2", timeMs: 1200 },
+      { label: "زيادة السرعة 🔥 ×1", timeMs: 1000 },
+      { label: "زيادة السرعة 🔥 ×0.8", timeMs: 800 },
+      { label: "زيادة السرعة 🔥 ×0.5", timeMs: 500 }
+    ];
+
+    const winMessages = [
+      "أوف أوف! ما شاء الله.. ذاكرة حديدية! 🧠",
+      "كفو! التركيز عندك في مستوى ثاني! 🔥",
+      "يا لبيييه! من يقدر على تركيزك؟ 😎🔥",
+      "شرارة العقل ولّعت معك اليوم! 💥",
+      "مستواك طالع فوق.. واصل يا أسطورة! 🚀🧠",
+      "ما شاء الله عليك.. تركيزك ما يمزح! 😎",
+      "واضح إن مخك حاضر اليوم! 🧠"
+    ];
+
+    const loseMessages = [
+      "ولا يهمك.. الجاية لك! 🔥",
+      "عادي يا بطل.. العقل يتمرّن مع كل محاولة 🧠",
+      "هالمرة ما ضبطت.. الجولة الجاية غير! 😎🔥",
+      "خذ نفس وركّز.. لسا ماخلصنا! 🎯",
+      "مو كل جولة لك.. لكن الجاية ممكن تكون غير! 💪",
+      "لا تستعجل.. ركّز، وأنت قدّها! 🧠🔥",
+      "واضح إن الأرقام اليوم عنيدة 😏",
+      "ولا يهمك.. ورّنا تركيزك بالجولة الجاية! 🎯🔥"
+    ];
+
+    const thinkingMessages = [
+      "وينك؟ الرقم ينتظرك 😏",
+      "سرحت؟ ركّز معنا يا بطل 🧠",
+      "وش صار؟ التركيز أخذ إجازة؟ 😂🧠",
+      "تذكّر أول رقم.. يمكن هو المفتاح! 🔑",
+      "لا تطوّل.. الأرقام ما تحب الانتظار! ⏳😏",
+      "الرقم في بالك.. بس يحتاج دفعة بسيطة 😉",
+      "وين سرحت يا الغالي؟ 🤔",
+      "ركّز شوي.. أنت قريب منها! 🎯🔥"
+    ];
+
+    let currentDiffIndex = 0;
+    let currentSpeedIndex = 0;
+    let isSpeedValueHidden = true;
+    let speedAutoResetTimeout = null;
+    let score = 0;
+    let highScore = 0;
+    let sequence = [];
+    let playerInput = [];
+    let isInputAllowed = false;
+    let hideTimeout = null;
+    
+    let lossCount = 0;
+    let winStreakCount = 0;
+    let lastShownMessage = "";
+    let toastTimeout = null;
+    let thinkingTimeout = null;
+
+    const startBtn = document.getElementById('start-btn');
+    const nextLevelBtn = document.getElementById('next-level-btn');
+    const speedBtn = document.getElementById('speed-btn');
+    const difficultyEl = document.getElementById('difficulty');
+    const scoreEl = document.getElementById('score');
+    const highScoreEl = document.getElementById('high-score');
+    const progressBar = document.getElementById('progress-bar');
+    const displayEl = document.getElementById('display');
+    const keyBtns = document.querySelectorAll('.key-btn');
+    const toastPopup = document.getElementById('toast-popup');
+
+    startBtn.addEventListener('click', startGame);
+    nextLevelBtn.addEventListener('click', manualNextLevel);
+    speedBtn.addEventListener('click', handleSpeedClick);
+
+    function getRandomUniqueMessage(msgList) {
+      let filtered = msgList.filter(msg => msg !== lastShownMessage);
+      let selected = filtered[Math.floor(Math.random() * filtered.length)];
+      lastShownMessage = selected;
+      return selected;
+    }
+
+    function showToast(message) {
+      clearTimeout(toastTimeout);
+      toastPopup.textContent = message;
+      toastPopup.classList.add('show');
+
+      toastTimeout = setTimeout(() => {
+        toastPopup.classList.remove('show');
+      }, 2000);
+    }
+
+    function startThinkingTimer() {
+      clearTimeout(thinkingTimeout);
+      thinkingTimeout = setTimeout(() => {
+        if (isInputAllowed) {
+          showToast(getRandomUniqueMessage(thinkingMessages));
+        }
+      }, 5000);
+    }
+
+    function stopThinkingTimer() {
+      clearTimeout(thinkingTimeout);
+    }
+
+    function updateSpeedButtonText(newText) {
+      speedBtn.classList.add('fade-out');
+      setTimeout(() => {
+        speedBtn.textContent = newText;
+        speedBtn.classList.remove('fade-out');
+      }, 150);
+    }
+
+    function resetSpeedButtonLabel() {
+      clearTimeout(speedAutoResetTimeout);
+      if (!isSpeedValueHidden) {
+        isSpeedValueHidden = true;
+        updateSpeedButtonText("زيادة السرعة 🔥");
+      }
+    }
+
+    function startSpeedAutoResetTimer() {
+      clearTimeout(speedAutoResetTimeout);
+      speedAutoResetTimeout = setTimeout(() => {
+        resetSpeedButtonLabel();
+      }, 3000);
+    }
+
+    function handleSpeedClick() {
+      if (isSpeedValueHidden) {
+        isSpeedValueHidden = false;
+        updateSpeedButtonText(speedModes[currentSpeedIndex].label);
+      } else {
+        currentSpeedIndex = (currentSpeedIndex + 1) % speedModes.length;
+        updateSpeedButtonText(speedModes[currentSpeedIndex].label);
+      }
+      startSpeedAutoResetTimer();
+    }
+
+    function loadLevelData() {
+      const currentLevel = difficulties[currentDiffIndex];
+      difficultyEl.textContent = currentLevel.name;
+      difficultyEl.style.color = currentLevel.color;
+      
+      if (currentLevel.id === "easy") {
+        speedBtn.style.display = "none";
+      } else {
+        speedBtn.style.display = "inline-block";
+        speedBtn.textContent = isSpeedValueHidden ? "زيادة السرعة 🔥" : speedModes[currentSpeedIndex].label;
+      }
+
+      highScore = parseInt(localStorage.getItem(`memory_game_high_score_${currentLevel.id}`)) || 0;
+      highScoreEl.textContent = highScore;
+      
+      score = 0;
+      scoreEl.textContent = score;
+      updateProgressBar();
+    }
+
+    function updateProgressBar() {
+      if (highScore === 0) {
+        progressBar.style.width = score > 0 ? '100%' : '0%';
+      } else {
+        const percentage = Math.min((score / highScore) * 100, 100);
+        progressBar.style.width = `${percentage}%`;
+      }
+    }
+
+    function updateHighScore() {
+      if (score > highScore) {
+        highScore = score;
+        const currentLevel = difficulties[currentDiffIndex];
+        localStorage.setItem(`memory_game_high_score_${currentLevel.id}`, highScore);
+        highScoreEl.textContent = highScore;
+      }
+    }
+
+    function startGame() {
+      resetSpeedButtonLabel();
+      winStreakCount = 0;
+      score = 0;
+      scoreEl.textContent = score;
+      updateProgressBar();
+      startBtn.style.display = 'none';
+      nextRound();
+    }
+
+    function resetGame() {
+      stopThinkingTimer();
+      clearTimeout(hideTimeout);
+      displayEl.innerHTML = '';
+      score = 0;
+      scoreEl.textContent = score;
+      updateProgressBar();
+      startBtn.textContent = 'إعادة المحاولة';
+      startBtn.style.display = 'block';
+      toggleKeypad(false);
+      
+      winStreakCount = 0;
+      lossCount++;
+      if (lossCount % 3 === 0) {
+        showToast(getRandomUniqueMessage(loseMessages));
+      }
+    }
+
+    function manualNextLevel() {
+      resetSpeedButtonLabel();
+      stopThinkingTimer();
+      if (currentDiffIndex < difficulties.length - 1) {
+        currentDiffIndex++;
+      } else {
+        currentDiffIndex = 0;
+      }
+      
+      clearTimeout(hideTimeout);
+      displayEl.innerHTML = '';
+      startBtn.textContent = 'بدء اللعبة';
+      startBtn.style.display = 'block';
+      toggleKeypad(false);
+      loadLevelData();
+    }
+
+    function toggleKeypad(enable) {
+      isInputAllowed = enable;
+      keyBtns.forEach(btn => btn.disabled = !enable);
+      
+      if (enable) {
+        startThinkingTimer();
+      } else {
+        stopThinkingTimer();
+      }
+    }
+
+    function nextRound() {
+      playerInput = [];
+      toggleKeypad(false);
+      
+      const count = difficulties[currentDiffIndex].count;
+      
+      sequence = [];
+      for (let i = 0; i < count; i++) {
+        sequence.push(Math.floor(Math.random() * 10));
+      }
+
+      displayEl.innerHTML = '';
+      sequence.forEach(num => {
+        const box = document.createElement('div');
+        box.className = 'number-box';
+        box.textContent = num;
+        displayEl.appendChild(box);
+      });
+
+      const activeSpeedIndex = difficulties[currentDiffIndex].id === "easy" ? 0 : currentSpeedIndex;
+      const displayTime = speedModes[activeSpeedIndex].timeMs;
+
+      clearTimeout(hideTimeout);
+      hideTimeout = setTimeout(() => {
+        const boxes = displayEl.children;
+        for (let i = 0; i < boxes.length; i++) {
+          boxes[i].textContent = '-';
+        }
+        toggleKeypad(true);
+      }, displayTime);
+    }
+
+    function inputNumber(num) {
+      if (!isInputAllowed) return;
+
+      resetSpeedButtonLabel();
+      startThinkingTimer();
+
+      const currentIndex = playerInput.length;
+
+      if (num === sequence[currentIndex]) {
+        playerInput.push(num);
+        const box = displayEl.children[currentIndex];
+        box.textContent = num;
+        box.classList.add('correct');
+
+        score += 1;
+        scoreEl.textContent = score;
+        updateHighScore();
+        updateProgressBar();
+
+        if (playerInput.length === sequence.length) {
+          stopThinkingTimer();
+          toggleKeypad(false);
+          
+          winStreakCount++;
+          // تم إرجاع الشرط للظهور عند كل 3 انتصارات متتالية
+          if (winStreakCount % 3 === 0) {
+            showToast(getRandomUniqueMessage(winMessages));
+          }
+
+          setTimeout(nextRound, 600);
+        }
+      } else {
+        stopThinkingTimer();
+        toggleKeypad(false);
+        const boxes = displayEl.children;
+        
+        for (let i = 0; i < sequence.length; i++) {
+          boxes[i].textContent = sequence[i];
+          boxes[i].classList.add(i === currentIndex ? 'wrong' : 'correct');
+        }
+
+        setTimeout(resetGame, 1200);
+      }
+    }
+
+    loadLevelData();
+  </script>
+</body>
+</html>
